@@ -394,8 +394,42 @@ a:focus-visible {
 #cmp-pdf-result:not(.d-none),
 #resize-controls:not(.d-none),
 #palette-controls:not(.d-none),
+#audio-controls:not(.d-none),
+#exif-controls:not(.d-none),
+#fav-controls:not(.d-none),
+#quick-access-section:not(.d-none),
 .alert:not(.d-none) {
     animation: amzFadeSlideUp 0.25s ease-out;
+}
+
+.quick-access-card {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-access-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--amz-green);
+}
+
+.md-editor-pane,
+.md-preview-pane {
+    min-height: 360px;
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.md-preview-pane pre {
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+}
+
+.md-preview-pane blockquote {
+    border-left: 3px solid var(--amz-green);
+    padding-left: 0.85rem;
+    color: var(--bs-secondary-color);
 }
 
 .accordion-collapse.show .accordion-body {
@@ -415,7 +449,8 @@ a:focus-visible {
     }
 
     .btn:hover:not(:disabled),
-    #tools-grid .card:hover {
+    #tools-grid .card:hover,
+    .quick-access-card:hover {
         transform: none;
     }
 
@@ -433,6 +468,10 @@ a:focus-visible {
     #cmp-pdf-result:not(.d-none),
     #resize-controls:not(.d-none),
     #palette-controls:not(.d-none),
+    #audio-controls:not(.d-none),
+    #exif-controls:not(.d-none),
+    #fav-controls:not(.d-none),
+    #quick-access-section:not(.d-none),
     .alert:not(.d-none),
     .accordion-collapse.show .accordion-body {
         animation: none;
