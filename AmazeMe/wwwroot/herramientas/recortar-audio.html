@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recortar y Convertir Audio (MP3, WAV, OGG) Gratis — AmazeMe</title>
+    <meta name="description" content="Corta fragmentos exactos de MP3, WAV u OGG visualizando su onda sonora en el navegador y exporta en el formato que prefieras sin subir archivos.">
+    <link rel="canonical" href="https://amazeme.site/herramientas/recortar-audio">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+    <link rel="icon" type="image/png" href="/img/amazeme-logo.png?v=2">
+    <link rel="apple-touch-icon" href="/img/amazeme-logo.png?v=2">
+    <meta name="google-adsense-account" content="ca-pub-1195315825340793">
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-JDPX665M"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AmazeMe">
+    <meta property="og:title" content="Recortar y Convertir Audio — AmazeMe">
+    <meta property="og:description" content="Visualiza la onda sonora de cualquier audio, recorta el fragmento exacto y descárgalo en MP3, WAV u OGG.">
+    <meta property="og:url" content="https://amazeme.site/herramientas/recortar-audio">
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Recortar y Convertir Audio — AmazeMe",
+          "url": "https://amazeme.site/herramientas/recortar-audio",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "All",
+          "inLanguage": "es",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Qué archivos de audio puedo cargar?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Puedes subir archivos MP3, WAV, OGG, M4A, AAC o WebM compatibles con tu navegador para visualizar su onda y recortarlos."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Puedo convertir el formato al exportar el recorte?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Independientemente del archivo original, puedes guardar el fragmento en WAV sin pérdida, MP3 compacto u OGG Vorbis."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo selecciono el tramo exacto con precisión?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Puedes arrastrar directamente sobre el gráfico de onda, usar los controles deslizantes o escribir los segundos exactos de inicio y fin y reproducir la vista previa."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Hay límite de duración recomendado?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Funciona mejor con canciones, notas de voz y clips de sonido de hasta varios minutos, según la memoria disponible en tu dispositivo."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+    <script>try{const t=localStorage.getItem("amazeme-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-bs-theme",t);}catch{}</script>
+</head>
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg bg-body border-bottom" aria-label="Navegación principal">
+            <div class="container">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+                    <img src="/img/amazeme-logo.png" alt="" width="28" height="28" class="rounded">
+                    <span>AmazeMe</span>
+                </a>
+                <div class="d-flex align-items-center gap-2 order-lg-2 ms-lg-3">
+                    <button type="button" id="theme-toggle" class="btn btn-outline-secondary btn-sm" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">
+                        <i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
+                    </button>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mostrar menú">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse order-lg-1" id="mainNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">PDF</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/herramientas/unir-pdf">Unir PDF</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/dividir-pdf">Dividir PDF</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/comprimir-pdf">Comprimir PDF</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/imagenes-a-pdf">Imágenes a PDF</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Imágenes</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/herramientas/comprimir-imagen">Comprimir Imagen</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/redimensionar-imagen">Redimensionar Imagen</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/quitar-fondo">Quitar Fondo</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/extraer-colores">Extraer Colores</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/limpiar-exif">Quitar Metadatos (EXIF)</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/generador-favicon">Generar Favicon Pack</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Audio y Texto</a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/herramientas/recortar-audio">Recortar Audio</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/markdown-a-pdf">Markdown a HTML / PDF</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/generar-qr">Generar QR</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/limpiar-texto">Limpiar Texto</a></li>
+                                <li><a class="dropdown-item" href="/herramientas/generar-contrasena">Contraseñas</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1 py-4 py-lg-5">
+        <div class="container" style="max-width: 920px;">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Recortar Audio</li>
+                </ol>
+            </nav>
+
+            <div class="ad-slot ad-slot-top mt-0 mb-4" aria-label="Espacio publicitario">
+                <span>Publicidad</span>
+            </div>
+
+            <section class="card shadow-sm mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="border-bottom pb-3 mb-4">
+                        <h1 class="h3 fw-bold mb-1">Recortar y Convertir Audio</h1>
+                        <p class="text-secondary mb-0">Visualiza la onda de tu canción o nota de voz, corta el tramo exacto y expórtalo en MP3, WAV u OGG.</p>
+                    </div>
+
+                    <div id="audio-error" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+                    <div id="audio-drop-zone" class="drop-zone mb-4" role="button" tabindex="0" aria-label="Seleccionar o arrastrar un archivo de audio">
+                        <i class="bi bi-soundwave fs-2 text-primary d-block mb-2" aria-hidden="true"></i>
+                        <p class="fw-semibold mb-1">Arrastra un audio aquí o haz clic para seleccionarlo</p>
+                        <p class="small text-secondary mb-0">Compatible con MP3, WAV, OGG, M4A y WebM</p>
+                        <input type="file" id="audio-file-input" class="d-none" accept="audio/*">
+                    </div>
+
+                    <div id="audio-controls" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div>
+                                <div id="audio-file-name" class="fw-semibold">—</div>
+                                <div id="audio-meta" class="small text-secondary">—</div>
+                            </div>
+                            <button type="button" id="audio-reset-btn" class="btn btn-outline-secondary btn-sm">Cambiar audio</button>
+                        </div>
+
+                        <div class="border rounded p-3 bg-body-tertiary mb-3">
+                            <div class="d-flex justify-content-between align-items-center small text-secondary mb-2 flex-wrap gap-2">
+                                <span>Arrastra sobre la onda para marcar el fragmento</span>
+                                <span>Selección: <strong id="audio-selection-duration" class="text-body">0.0 s</strong></span>
+                            </div>
+                            <canvas id="audio-waveform" class="w-100 rounded border bg-body d-block" style="height: 150px; cursor: ew-resize; touch-action: none;"></canvas>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="audio-start-range" class="form-label small fw-semibold d-flex justify-content-between">
+                                    <span>Inicio</span>
+                                    <span id="audio-start-label">00:00.0</span>
+                                </label>
+                                <div class="input-group input-group-sm mb-1">
+                                    <span class="input-group-text">Segundos</span>
+                                    <input type="number" id="audio-start-input" class="form-control" min="0" step="0.05" value="0">
+                                </div>
+                                <input type="range" id="audio-start-range" class="form-range" min="0" max="10" step="0.05" value="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="audio-end-range" class="form-label small fw-semibold d-flex justify-content-between">
+                                    <span>Fin</span>
+                                    <span id="audio-end-label">00:00.0</span>
+                                </label>
+                                <div class="input-group input-group-sm mb-1">
+                                    <span class="input-group-text">Segundos</span>
+                                    <input type="number" id="audio-end-input" class="form-control" min="0.05" step="0.05" value="1">
+                                </div>
+                                <input type="range" id="audio-end-range" class="form-range" min="0" max="10" step="0.05" value="10">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4 align-items-end">
+                            <div class="col-sm-6 col-md-4">
+                                <label for="audio-format" class="form-label small fw-semibold">Formato de salida</label>
+                                <select id="audio-format" class="form-select">
+                                    <option value="audio/mpeg" selected>MP3 (.mp3)</option>
+                                    <option value="audio/wav">WAV sin pérdida (.wav)</option>
+                                    <option value="audio/ogg">OGG Vorbis (.ogg)</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-4" id="audio-quality-wrap">
+                                <label for="audio-bitrate" class="form-label small fw-semibold">Calidad / Bitrate</label>
+                                <select id="audio-bitrate" class="form-select">
+                                    <option value="128">128 kbps (ligero)</option>
+                                    <option value="192" selected>192 kbps (estándar)</option>
+                                    <option value="256">256 kbps (alta)</option>
+                                    <option value="320">320 kbps (máxima)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex gap-2">
+                                <button type="button" id="audio-play-btn" class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-play-fill me-1" aria-hidden="true"></i> Escuchar tramo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="audio-status" class="small text-secondary mb-3 d-none"></div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" id="audio-export-btn" class="btn btn-primary">
+                                <i class="bi bi-download me-1" aria-hidden="true"></i> Recortar y descargar
+                            </button>
+                            <span id="audio-export-stats" class="small text-secondary"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="ad-slot ad-slot-bottom" aria-label="Espacio publicitario">
+                <span>Publicidad</span>
+            </div>
+
+            <section class="mb-5" aria-label="Cómo usar la herramienta">
+                <h2 class="h4 fw-bold mb-3">Cómo recortar audio en 3 pasos</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h6 fw-bold">1. Sube tu pista</h3>
+                                <p class="small text-secondary mb-0">Carga una canción, efecto de sonido o nota de voz para ver su forma de onda.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h6 fw-bold">2. Marca el fragmento</h3>
+                                <p class="small text-secondary mb-0">Ajusta el inicio y el fin sobre el gráfico o por segundos y escucha la vista previa.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h6 fw-bold">3. Elige formato y descarga</h3>
+                                <p class="small text-secondary mb-0">Exporta tu recorte directamente en MP3, WAV u OGG listo para usar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section aria-label="Preguntas frecuentes">
+                <h2 class="h4 fw-bold mb-3">Preguntas frecuentes</h2>
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                                ¿Qué archivos de audio puedo cargar?
+                            </button>
+                        </h3>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Puedes subir archivos MP3, WAV, OGG, M4A, AAC o WebM compatibles con tu navegador para visualizar su onda y recortarlos.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                                ¿Puedo convertir el formato al exportar el recorte?
+                            </button>
+                        </h3>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Sí. Independientemente del archivo original, puedes guardar el fragmento en WAV sin pérdida, MP3 compacto u OGG Vorbis.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                                ¿Cómo selecciono el tramo exacto con precisión?
+                            </button>
+                        </h3>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Puedes arrastrar directamente sobre el gráfico de onda, usar los controles deslizantes o escribir los segundos exactos de inicio y fin y reproducir la vista previa.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                                ¿Hay límite de duración recomendado?
+                            </button>
+                        </h3>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Funciona mejor con canciones, notas de voz y clips de sonido de hasta varios minutos, según la memoria disponible en tu dispositivo.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-body border-top py-4 mt-auto">
+        <div class="container">
+            <div class="row align-items-center gy-3">
+                <div class="col-md-6 text-center text-md-start">
+                    <span class="fw-semibold">AmazeMe</span>
+                    <span class="text-secondary small ms-2">&copy; <span id="current-year">2026</span></span>
+                </div>
+                <div class="col-md-6">
+                    <ul class="nav justify-content-center justify-content-md-end gap-3 small">
+                        <li class="nav-item"><a class="link-secondary text-decoration-none" href="/legal/acerca-de">Acerca de</a></li>
+                        <li class="nav-item"><a class="link-secondary text-decoration-none" href="/legal/contacto">Contacto</a></li>
+                        <li class="nav-item"><a class="link-secondary text-decoration-none" href="/legal/privacidad">Privacidad</a></li>
+                        <li class="nav-item"><a class="link-secondary text-decoration-none" href="/legal/terminos">Términos</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js"></script>
+    <script src="/js/layout.js"></script>
+    <script src="/js/recortar-audio.js"></script>
+</body>
+</html>
