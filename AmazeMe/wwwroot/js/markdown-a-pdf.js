@@ -16,30 +16,31 @@
 
     if (!mdInput || !mdPreview) return;
 
-    const SAMPLE_MARKDOWN = `# Resumen de Proyecto
-
-Este documento convierte notas en **Markdown** a **HTML limpio**, **texto plano** o un **PDF estructurado**.
-
-## Puntos clave
-
-- Procesamiento directo en el navegador
-- Compatible con tablas, código y listas
-- Exportación sin símbolos \`#\` ni \`**\`
-
-> Consejo: pega aquí cualquier respuesta generada por IA para limpiarla en un clic.
-
-| Formato | Uso recomendado |
-| --- | --- |
-| PDF | Informes y apuntes imprimibles |
-| HTML | Publicación web y blogs |
-| Texto plano | Correos, Word o mensajería |
-
-\`\`\`js
-function saludar(nombre) {
-    return "Hola, " + nombre;
-}
-\`\`\`
-`;
+    const SAMPLE_MARKDOWN = [
+        "# Resumen de Proyecto",
+        "",
+        "Este documento convierte notas en **Markdown** a **HTML limpio**, **texto plano** o un **PDF estructurado**.",
+        "",
+        "## Puntos clave",
+        "",
+        "- [x] Procesamiento directo en el navegador",
+        "- [x] Compatible con tablas, ==resaltados==, tachado ~~viejo~~ y listas",
+        "- [ ] Exportación sin símbolos `#` ni `**`",
+        "",
+        "> Consejo: pega aquí cualquier respuesta generada por IA para limpiarla en un clic.",
+        "",
+        "| Formato | Uso recomendado |",
+        "| --- | --- |",
+        "| PDF | Informes y apuntes imprimibles |",
+        "| HTML | Publicación web y blogs |",
+        "| Texto plano | Correos, Word o mensajería |",
+        "",
+        "```js",
+        "function saludar(nombre) {",
+        '    return "Hola, " + nombre;',
+        "}",
+        "```"
+    ].join("\n");
 
     let sanitizedHtml = "";
 
@@ -48,13 +49,41 @@ function saludar(nombre) {
         mdError.classList.toggle("d-none", !msg);
     }
 
+    function preprocessMarkdown(raw) {
+        if (!raw) return "";
+        let text = raw.replace(/\r\n?/g, "\n");
+
+        const codePlaceholders = [];
+        text = text.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g, (match) => {
+            const id = `@@CODE_BLOCK_${codePlaceholders.length}@@`;
+            codePlaceholders.push(match);
+            return id;
+        });
+
+        text = text.replace(/^(#{1,6})([^\s#])/gm, "$1 $2");
+        text = text.replace(/\*\*\s+([^*\n]+?)\s+\*\*/g, "**$1**");
+        text = text.replace(/__\s+([^_\n]+?)\s+__/g, "__$1__");
+        text = text.replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
+        text = text.replace(/\^([^\s^\n]+)\^/g, "<sup>$1</sup>");
+        text = text.replace(/(?<!~)~([^\s~\n]+)~(?!~)/g, "<sub>$1</sub>");
+        text = text.replace(/([^\n])\n(\s*(?:[-*+]|\d+\.)\s+)/g, "$1\n\n$2");
+        text = text.replace(/([^\n|])\n(\|[^\n]+\|\n\|[\s:-]+\|)/g, "$1\n\n$2");
+        text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => `\n\`\`\`math\n${expr.trim()}\n\`\`\`\n`);
+        text = text.replace(/(?<!\\)\$([^$\n]+?)\$/g, "`$1`");
+
+        text = text.replace(/@@CODE_BLOCK_(\d+)@@/g, (_, idx) => codePlaceholders[Number(idx)]);
+
+        return text;
+    }
+
     function decodeBasicEntities(str) {
         return (str || "")
             .replace(/&amp;/g, "&")
             .replace(/&lt;/g, "<")
             .replace(/&gt;/g, ">")
             .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'");
+            .replace(/&#39;/g, "'")
+            .replace(/<\/?(?:mark|sup|sub|u|ins|del|br)\s*\/?>/gi, "");
     }
 
     function normalizePdfText(str) {
@@ -65,9 +94,12 @@ function saludar(nombre) {
             .replace(/\u2022/g, "-")
             .replace(/\u2192/g, "->")
             .replace(/\u2190/g, "<-")
+            .replace(/\u2194/g, "<->")
             .replace(/\u2026/g, "...")
+            .replace(/[\u2705\u2714\u2611]/g, "[x]")
+            .replace(/[\u274C\u2716\u2610]/g, "[ ]")
+            .replace(/[\u26A0]/g, "[!]")
             .replace(/[\u200B-\u200D\uFEFF]/g, "")
-            // Conserva caracteres WinAnsi (Latin-1 extendido) y descarta glifos no soportados por Helvetica estándar
             .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "");
     }
 
@@ -76,6 +108,9 @@ function saludar(nombre) {
         return tokens
             .map((tok) => {
                 if (tok.type === "text" || tok.type === "codespan" || tok.type === "escape") {
+                    return decodeBasicEntities(tok.text || tok.raw || "");
+                }
+                if (tok.type === "html") {
                     return decodeBasicEntities(tok.text || tok.raw || "");
                 }
                 if (tok.type === "link" || tok.type === "strong" || tok.type === "em" || tok.type === "del") {
@@ -99,19 +134,14 @@ function saludar(nombre) {
                 lines.push(indent + (tokensToInlineText(tok.tokens) || tok.text));
                 lines.push("");
             } else if (tok.type === "blockquote") {
-                lines.push(renderBlocksToPlainText(tok.tokens || [], `${indent}  `).trimEnd());
-                lines.push("");
-            } else if (tok.type === "code") {
-                lines.push(tok.text);
-                lines.push("");
-            } else if (tok.type === "hr") {
-                lines.push("---");
-                lines.push("");
-            } else if (tok.type === "list") {
+                lines.push(renderBlocksToPlainText(tok.tokens || [], `${indent}  `).trimEnd()); lines.push("");
+            } else if (tok.type === "code") { lines.push(tok.text); lines.push(""); } else if (tok.type === "hr") { lines.push("---"); lines.push(""); } else if (tok.type === "list") {
                 tok.items.forEach((item, idx) => {
-                    const bullet = tok.ordered ? `${(tok.start || 1) + idx}. ` : "- ";
-                    const itemText = renderBlocksToPlainText(item.tokens || [], `${indent}  `).trim();
-                    lines.push(`${indent}${bullet}${itemText}`);
+                    let bullet = tok.ordered ? `${(tok.start || 1) + idx}. ` : "- ";
+                    if (item.task) {
+                        bullet = item.checked ? "[x] " : "[ ] ";
+                    }
+                    const itemText = renderBlocksToPlainText(item.tokens || [], `${indent}  `).trim(); lines.push(`${indent}${bullet}${itemText}`);
                 });
                 lines.push("");
             } else if (tok.type === "table") {
@@ -131,10 +161,11 @@ function saludar(nombre) {
 
     function convertToPlainText(markdown) {
         if (!markdown.trim()) return "";
+        const prepared = preprocessMarkdown(markdown);
         if (!window.marked?.lexer) {
-            return markdown.replace(/[#>*_`~]/g, "").trim();
+            return prepared.replace(/[#>*_`~]/g, "").trim();
         }
-        const tokens = window.marked.lexer(markdown);
+        const tokens = window.marked.lexer(prepared, { gfm: true, breaks: true });
         return renderBlocksToPlainText(tokens);
     }
 
@@ -155,14 +186,21 @@ function saludar(nombre) {
             return;
         }
 
-        window.marked.setOptions({ gfm: true, breaks: true });
-        const html = window.marked.parse(raw);
-        sanitizedHtml = window.DOMPurify.sanitize(html);
+        const prepared = preprocessMarkdown(raw);
+        window.marked.setOptions({ gfm: true, breaks: true, pedantic: false });
+        const html = window.marked.parse(prepared);
+
+        sanitizedHtml = window.DOMPurify.sanitize(html, {
+            ADD_TAGS: ["mark", "sup", "sub", "input"],
+            ADD_ATTR: ["type", "checked", "disabled"]
+        });
         mdPreview.innerHTML = sanitizedHtml;
 
-        // Estiliza tablas generadas para Bootstrap 5.3
         mdPreview.querySelectorAll("table").forEach((tbl) => {
             tbl.classList.add("table", "table-bordered", "table-sm", "align-middle", "my-3");
+        });
+        mdPreview.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+            chk.classList.add("form-check-input", "me-2");
         });
     }
 
@@ -180,6 +218,7 @@ function saludar(nombre) {
             "pre{background:#f3f4f6;padding:1rem;border-radius:6px;overflow-x:auto;}",
             "code{background:#f3f4f6;padding:.15rem .35rem;border-radius:4px;font-size:.9em;}",
             "pre code{background:none;padding:0;}",
+            "mark{background:#fef08a;padding:.1rem .25rem;border-radius:3px;}",
             "blockquote{border-left:4px solid #16a34a;margin:1rem 0;padding:.25rem 1rem;color:#4b5563;}",
             "table{border-collapse:collapse;width:100%;margin:1rem 0;}",
             "th,td{border:1px solid #d1d5db;padding:.5rem .75rem;text-align:left;}",
@@ -330,9 +369,12 @@ function saludar(nombre) {
                     y += 2;
                 } else if (tok.type === "list") {
                     tok.items.forEach((item, idx) => {
-                        const prefix = tok.ordered ? `${(tok.start || 1) + idx}. ` : "- ";
+                        let prefix = tok.ordered ? `${(tok.start || 1) + idx}. ` : "- ";
+                        if (item.task) {
+                            prefix = item.checked ? "[x] " : "[ ] ";
+                        }
                         const itemX = margin + listIndent;
-                        const textX = itemX + 5;
+                        const textX = itemX + (item.task ? 7 : 5);
                         const subTokens = item.tokens || [];
                         const firstText = subTokens[0]?.type === "text" || subTokens[0]?.type === "paragraph"
                             ? (tokensToInlineText(subTokens[0].tokens) || subTokens[0].text)
@@ -343,7 +385,7 @@ function saludar(nombre) {
                             doc.setFont("helvetica", "normal");
                             doc.setFontSize(10.5);
                             doc.setTextColor(31, 41, 55);
-                            const lines = doc.splitTextToSize(safe, contentW - listIndent - 5);
+                            const lines = doc.splitTextToSize(safe, contentW - listIndent - (item.task ? 7 : 5));
                             ensureSpace(5.4);
                             doc.text(prefix, itemX, y);
                             for (const ln of lines) {
@@ -404,7 +446,8 @@ function saludar(nombre) {
             }
         };
 
-        const tokens = window.marked.lexer(raw);
+        const prepared = preprocessMarkdown(raw);
+        const tokens = window.marked.lexer(prepared, { gfm: true, breaks: true });
         renderTokensToPdf(tokens);
         doc.save("documento-amazeme.pdf");
     }
@@ -473,4 +516,3 @@ function saludar(nombre) {
     mdInput.value = SAMPLE_MARKDOWN;
     updatePreview();
 })();
-
