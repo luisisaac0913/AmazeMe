@@ -17,6 +17,7 @@
     const startRange = document.getElementById("audio-start-range");
     const endRange = document.getElementById("audio-end-range");
     const formatSelect = document.getElementById("audio-format");
+    const sampleRateSelect = document.getElementById("audio-sample-rate");
     const qualityWrap = document.getElementById("audio-quality-wrap");
     const bitrateSelect = document.getElementById("audio-bitrate");
     const playBtn = document.getElementById("audio-play-btn");
@@ -97,7 +98,6 @@
             const from = i * step;
             const to = Math.min(ch0.length, from + step);
             let maxAmp = 0;
-            // Muestreo rápido cuando hay tramos muy largos
             const innerStep = Math.max(1, Math.floor((to - from) / 64));
             for (let j = from; j < to; j += innerStep) {
                 const a0 = Math.abs(ch0[j]);
@@ -148,7 +148,6 @@
             ctx.fillRect(x, midY - barH / 2, Math.max(1, barWidth - 0.8), barH);
         }
 
-        // Líneas delimitadoras de inicio y fin
         ctx.fillStyle = "#15803d";
         ctx.fillRect(selStartX, 0, 2, cssH);
         ctx.fillRect(Math.max(0, selEndX - 2), 0, 2, cssH);
@@ -256,17 +255,44 @@
         return ratio * (currentBuffer?.duration || 0);
     }
 
-    function sliceChannels(buffer, fromSec, toSec) {
-        const sr = buffer.sampleRate;
-        const startFrame = Math.max(0, Math.floor(fromSec * sr));
-        const endFrame = Math.min(buffer.length, Math.ceil(toSec * sr));
-        const frameCount = Math.max(1, endFrame - startFrame);
+    async function sliceAndResample(buffer, fromSec, toSec, targetSampleRate) {
+        const srcRate = buffer.sampleRate;
+        const startFrame = Math.max(0, Math.floor(fromSec * srcRate));
+        const endFrame = Math.min(buffer.length, Math.ceil(toSec * srcRate));
+        const rawFrames = Math.max(1, endFrame - startFrame);
         const channelCount = Math.min(2, buffer.numberOfChannels);
+        const outRate = targetSampleRate || srcRate;
+
+        if (outRate === srcRate) {
+            const channels = [];
+            for (let c = 0; c < channelCount; c++) {
+                channels.push(buffer.getChannelData(c).slice(startFrame, startFrame + rawFrames));
+            }
+            return { channels, frameCount: rawFrames, sampleRate: srcRate };
+        }
+
+        const trimmedBuf = new AudioBuffer({
+            length: rawFrames,
+            numberOfChannels: channelCount,
+            sampleRate: srcRate
+        });
+        for (let c = 0; c < channelCount; c++) {
+            trimmedBuf.copyToChannel(buffer.getChannelData(c).slice(startFrame, startFrame + rawFrames), c);
+        }
+
+        const outFrames = Math.max(1, Math.ceil((rawFrames / srcRate) * outRate));
+        const offlineCtx = new OfflineAudioContext(channelCount, outFrames, outRate);
+        const srcNode = offlineCtx.createBufferSource();
+        srcNode.buffer = trimmedBuf;
+        srcNode.connect(offlineCtx.destination);
+        srcNode.start(0);
+
+        const rendered = await offlineCtx.startRendering();
         const channels = [];
         for (let c = 0; c < channelCount; c++) {
-            channels.push(buffer.getChannelData(c).slice(startFrame, startFrame + frameCount));
+            channels.push(rendered.getChannelData(c));
         }
-        return { channels, frameCount, sampleRate: sr };
+        return { channels, frameCount: rendered.length, sampleRate: outRate };
     }
 
     function encodeWavBlob(channels, frameCount, sampleRate) {
@@ -355,7 +381,20 @@
         try {
             const mimeType = formatSelect.value;
             const bitrate = parseInt(bitrateSelect.value, 10) || 192;
-            const { channels, frameCount, sampleRate } = sliceChannels(currentBuffer, startSec, endSec);
+            const selectedRate = sampleRateSelect && sampleRateSelect.value !== "original"
+                ? parseInt(sampleRateSelect.value, 10)
+                : currentBuffer.sampleRate;
+
+            if (selectedRate !== currentBuffer.sampleRate) {
+                setStatus(`Convirtiendo frecuencia a ${(selectedRate / 1000).toFixed(1)} kHz...`);
+            }
+
+            const { channels, frameCount, sampleRate } = await sliceAndResample(
+                currentBuffer,
+                startSec,
+                endSec,
+                selectedRate
+            );
 
             let blob;
             if (mimeType === "audio/wav") {
@@ -374,7 +413,7 @@
             setTimeout(() => URL.revokeObjectURL(url), 4000);
 
             setStatus("");
-            exportStatsEl.textContent = `Exportado: ${formatBytes(blob.size)} · ${(endSec - startSec).toFixed(2)} s`;
+            exportStatsEl.textContent = `Exportado: ${formatBytes(blob.size)} · ${(endSec - startSec).toFixed(2)} s · ${(sampleRate / 1000).toFixed(1)} kHz`;
         } catch (err) {
             setStatus("");
             showError(err?.message || "No se pudo exportar el fragmento de audio.");
@@ -437,6 +476,7 @@
         exportStatsEl.textContent = "";
         setStatus("");
         showError("");
+        if (sampleRateSelect) sampleRateSelect.value = "original";
         controlsWrap.classList.add("d-none");
         dropZone.classList.remove("d-none");
     }
@@ -510,4 +550,3 @@
     resetBtn.addEventListener("click", resetTool);
     window.addEventListener("resize", () => drawWaveform());
 })();
-

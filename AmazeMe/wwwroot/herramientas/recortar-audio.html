@@ -12,9 +12,9 @@
     <meta name="google-adsense-account" content="ca-pub-1195315825340793">
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-JDPX665M"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
     </script>
 
     <!-- Open Graph -->
@@ -26,61 +26,61 @@
 
     <!-- JSON-LD -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
         {
-          "@type": "WebApplication",
-          "name": "Recortar y Convertir Audio — AmazeMe",
-          "url": "https://amazeme.site/herramientas/recortar-audio",
-          "applicationCategory": "MultimediaApplication",
-          "operatingSystem": "All",
-          "inLanguage": "es",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-          }
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": [
+          "@context": "https://schema.org",
+          "@graph": [
             {
-              "@type": "Question",
-              "name": "¿Qué archivos de audio puedo cargar?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Puedes subir archivos MP3, WAV, OGG, M4A, AAC o WebM compatibles con tu navegador para visualizar su onda y recortarlos."
+              "@type": "WebApplication",
+              "name": "Recortar y Convertir Audio — AmazeMe",
+              "url": "https://amazeme.site/herramientas/recortar-audio",
+              "applicationCategory": "MultimediaApplication",
+              "operatingSystem": "All",
+              "inLanguage": "es",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
               }
             },
             {
-              "@type": "Question",
-              "name": "¿Puedo convertir el formato al exportar el recorte?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Sí. Independientemente del archivo original, puedes guardar el fragmento en WAV sin pérdida, MP3 compacto u OGG Vorbis."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "¿Cómo selecciono el tramo exacto con precisión?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Puedes arrastrar directamente sobre el gráfico de onda, usar los controles deslizantes o escribir los segundos exactos de inicio y fin y reproducir la vista previa."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "¿Hay límite de duración recomendado?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Funciona mejor con canciones, notas de voz y clips de sonido de hasta varios minutos, según la memoria disponible en tu dispositivo."
-              }
+              "@type": "FAQPage",
+              "mainEntity": [
+                {
+                  "@type": "Question",
+                  "name": "¿Qué archivos de audio puedo cargar?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Puedes subir archivos MP3, WAV, OGG, M4A, AAC o WebM compatibles con tu navegador para visualizar su onda y recortarlos."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "¿Puedo convertir el formato al exportar el recorte?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sí. Independientemente del archivo original, puedes guardar el fragmento en WAV sin pérdida, MP3 compacto u OGG Vorbis."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "¿Cómo selecciono el tramo exacto con precisión?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Puedes arrastrar directamente sobre el gráfico de onda, usar los controles deslizantes o escribir los segundos exactos de inicio y fin y reproducir la vista previa."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "¿Hay límite de duración recomendado?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Funciona mejor con canciones, notas de voz y clips de sonido de hasta varios minutos, según la memoria disponible en tu dispositivo."
+                  }
+                }
+              ]
             }
           ]
         }
-      ]
-    }
     </script>
 
     <!-- Bootstrap 5.3 & Bootstrap Icons CDN -->
@@ -216,7 +216,7 @@
                         </div>
 
                         <div class="row g-3 mb-4 align-items-end">
-                            <div class="col-sm-6 col-md-4">
+                            <div class="col-sm-6 col-md-3">
                                 <label for="audio-format" class="form-label small fw-semibold">Formato de salida</label>
                                 <select id="audio-format" class="form-select">
                                     <option value="audio/mpeg" selected>MP3 (.mp3)</option>
@@ -224,7 +224,18 @@
                                     <option value="audio/ogg">OGG Vorbis (.ogg)</option>
                                 </select>
                             </div>
-                            <div class="col-sm-6 col-md-4" id="audio-quality-wrap">
+                            <div class="col-sm-6 col-md-3">
+                                <label for="audio-sample-rate" class="form-label small fw-semibold">Frecuencia (Hz)</label>
+                                <select id="audio-sample-rate" class="form-select">
+                                    <option value="original" selected>Original</option>
+                                    <option value="48000">48,000 Hz (Estudio)</option>
+                                    <option value="44100">44,100 Hz (CD)</option>
+                                    <option value="22050">22,050 Hz (Radio)</option>
+                                    <option value="16000">16,000 Hz (Voz)</option>
+                                    <option value="8000">8,000 Hz (Teléfono)</option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6 col-md-3" id="audio-quality-wrap">
                                 <label for="audio-bitrate" class="form-label small fw-semibold">Calidad / Bitrate</label>
                                 <select id="audio-bitrate" class="form-select">
                                     <option value="128">128 kbps (ligero)</option>
@@ -233,7 +244,7 @@
                                     <option value="320">320 kbps (máxima)</option>
                                 </select>
                             </div>
-                            <div class="col-md-4 d-flex gap-2">
+                            <div class="col-sm-6 col-md-3 d-flex gap-2">
                                 <button type="button" id="audio-play-btn" class="btn btn-outline-primary w-100">
                                     <i class="bi bi-play-fill me-1" aria-hidden="true"></i> Escuchar tramo
                                 </button>
@@ -367,4 +378,3 @@
     <script src="/js/recortar-audio.js"></script>
 </body>
 </html>
-
